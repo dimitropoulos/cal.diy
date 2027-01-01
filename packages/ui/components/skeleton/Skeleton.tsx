@@ -8,7 +8,7 @@ type SkeletonBaseProps = {
 };
 
 interface SkeletonContainer {
-  as?: keyof JSX.IntrinsicElements;
+  as?: "div" | "ul" | "li" | "section";
   children?: React.ReactNode;
   className?: string;
 }
@@ -21,37 +21,37 @@ const SkeletonAvatar: React.FC<SkeletonBaseProps> = ({ className }) => {
   return <div className={classNames(`bg-emphasis me-3 mt-1 rounded-full`, className)} />;
 };
 
-type SkeletonProps<T> = {
-  as: keyof JSX.IntrinsicElements | React.FC;
+/** The elements that text is in. With all HTML and SVG elements, every use is compared with the props of each of them. */
+type TextElement = "div" | "h1" | "h2" | "h3" | "h4" | "h5" | "h6" | "label" | "p" | "span";
+
+type SkeletonOwnProps = {
   className?: string;
   children: React.ReactNode;
   loading?: boolean;
-  waitForTranslation?: boolean;
-  loadingClassName?: string;
-} & (T extends React.FC<infer P>
-  ? P
-  : T extends keyof JSX.IntrinsicElements
-  ? JSX.IntrinsicElements[T]
-  : never);
-
-const Skeleton = <T extends keyof JSX.IntrinsicElements | React.FC>({
-  as,
-  className = "",
-  children,
-  loading = false,
   /**
    * Assumes that the text needs translation by default and wait for it.
    */
-  waitForTranslation = true,
+  waitForTranslation?: boolean;
   /**
    * Classes that you need only in loading state
    */
+  loadingClassName?: string;
+};
+
+type SkeletonProps<T> = { as: T } & SkeletonOwnProps &
+  (T extends React.FC<infer P> ? P : T extends TextElement ? JSX.IntrinsicElements[T] : never);
+
+const SkeletonBase = ({
+  as: Component,
+  className = "",
+  children,
+  loading = false,
+  waitForTranslation = true,
   loadingClassName = "",
   ...rest
-}: SkeletonProps<T>) => {
+}: SkeletonOwnProps & { as: React.ComponentType<React.PropsWithChildren<SkeletonBaseProps>> }) => {
   const { isLocaleReady } = useLocale();
   loading = (waitForTranslation ? !isLocaleReady : false) || loading;
-  const Component = as;
   return (
     <Component
       className={classNames(
@@ -65,6 +65,9 @@ const Skeleton = <T extends keyof JSX.IntrinsicElements | React.FC>({
     </Component>
   );
 };
+
+/** Its props are those of the element or component in `as`. */
+const Skeleton = SkeletonBase as <T extends TextElement | React.FC>(props: SkeletonProps<T>) => JSX.Element;
 
 const SkeletonText: React.FC<SkeletonBaseProps & { invisible?: boolean; style?: React.CSSProperties }> = ({
   className = "",
