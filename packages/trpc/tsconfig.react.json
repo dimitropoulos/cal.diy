@@ -13,6 +13,8 @@
   "compilerOptions": {
     "isolatedModules": false,
     "noEmit": false,
+    /* `type-check` of @calcom/web checks these files. */
+    "noCheck": true,
     "declaration": true,
     "emitDeclarationOnly": true,
     "experimentalDecorators": true,

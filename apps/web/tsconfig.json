@@ -26,11 +26,19 @@
     "../../packages/app-store/routing-forms/env.d.ts",
     "next-env.d.ts",
     "../../packages/trpc/types/router.d.ts",
+    /* The build of @calcom/trpc only writes its types, so this is where its server is checked. */
+    "../../packages/trpc/server",
     "../../packages/types/*.d.ts",
     "../../packages/types/next-auth.d.ts",
     "**/*.ts",
     "**/*.tsx",
     ".next/types/**/*.ts"
   ],
-  "exclude": ["**/node_modules/**", ".next", "playwright"]
+  "exclude": [
+    "**/node_modules/**",
+    ".next",
+    "playwright",
+    "../../packages/trpc/server/**/*.test.ts",
+    "../../packages/trpc/server/**/*.spec.ts"
+  ]
 }
