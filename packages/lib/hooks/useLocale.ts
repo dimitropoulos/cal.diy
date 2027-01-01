@@ -9,7 +9,9 @@ import { CustomI18nContext } from "@calcom/web/app/CustomI18nProvider";
 
 type useLocaleReturnType = {
   i18n: i18n;
-  t: TFunction;
+  // The first signature is for nearly all calls. `TFunction` works out its types again for every call, for nothing,
+  // because the keys aren't typed.
+  t: ((key: string, options?: Record<string, unknown>) => string) & TFunction;
   isLocaleReady: boolean;
 };
 

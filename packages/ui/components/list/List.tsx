@@ -1,4 +1,5 @@
 import Link from "next/link";
+import type { HTMLAttributes } from "react";
 import { createElement } from "react";
 
 import { useLocale } from "@calcom/lib/hooks/useLocale";
@@ -123,9 +124,13 @@ export function ListLinkItem(props: ListLinkItemProps) {
   );
 }
 
-export function ListItemTitle<TComponent extends keyof JSX.IntrinsicElements = "span">(
-  props: JSX.IntrinsicElements[TComponent] & { component?: TComponent }
-) {
+/**
+ * Not generic on purpose: with `JSX.IntrinsicElements[TComponent]`, every use is checked against the props of all
+ * HTML and SVG elements.
+ */
+type ListItemTextProps = HTMLAttributes<HTMLElement> & { component?: keyof HTMLElementTagNameMap };
+
+export function ListItemTitle(props: ListItemTextProps) {
   const { component = "span", ...passThroughProps } = props;
 
   return createElement(
@@ -139,9 +144,7 @@ export function ListItemTitle<TComponent extends keyof JSX.IntrinsicElements = "
   );
 }
 
-export function ListItemText<TComponent extends keyof JSX.IntrinsicElements = "span">(
-  props: JSX.IntrinsicElements[TComponent] & { component?: TComponent }
-) {
+export function ListItemText(props: ListItemTextProps) {
   const { component = "span", ...passThroughProps } = props;
 
   return createElement(
